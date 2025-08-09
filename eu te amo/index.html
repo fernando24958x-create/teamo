@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Com Você</title>
+  <style>
+    body {
+      background-color: #fff0f5;
+      font-family: 'Georgia', serif;
+      color: #8b0000;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      text-align: center;
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+      padding: 40px 30px;
+      width: 90%;
+      max-width: 600px;
+    }
+
+    h1 {
+      color: #d63384;
+      margin-bottom: 30px;
+    }
+
+    .frase {
+      font-size: 1.5em;
+      line-height: 1.6em;
+      opacity: 0;
+      transition: opacity 0.6s ease-in-out;
+      min-height: 100px;
+    }
+
+    .frase.show {
+      opacity: 1;
+    }
+
+    .heart {
+      font-size: 2em;
+      color: #ff69b4;
+      animation: pulse 1.2s infinite;
+      margin-top: 30px;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    .controls {
+      margin-top: 20px;
+    }
+
+    button {
+      background: #ff69b4;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: #8b0000;
+      border: 2px solid #8b0000;
+      margin-left: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>💖 Com Você 💖</h1>
+    <div id="frase" class="frase"></div>
+    <div class="heart">❤️</div>
+
+    <div class="controls">
+      <button id="playBtn">▶️ Tocar</button>
+      <button id="stopBtn" class="secondary" style="display:none">⏸️ Pausar</button>
+    </div>
+  </div>
+
+  <!-- Música: ajuste o src se necessário -->
+  <audio id="musica" src="musica.mp3" preload="auto" playsinline></audio>
+
+  <script>
+    const frases = [
+      "Você é tudo o que eu preciso.",
+      "Com você, eu sou inteiro.",
+      "Nada faz sentido sem você ao meu lado.",
+      "O mundo é mais bonito desde que te encontrei.",
+      "Você é meu lugar seguro.",
+      "Cada batida do meu coração chama por você.",
+      "Eu não preciso de mais ninguém, só você.",
+      "A vida é mais leve com você.",
+      "Com você, até o silêncio é perfeito.",
+      "Todos os dias sonho com você.",
+      "Agradeço a Deus por ter colocado você na minha vida, amor.",
+      "A gente vai casar, amor.",
+      "Eu te amo muito, meu amor.",
+      "Eu e você pra sempre, amor."
+    ];
+
+    let index = 0;
+    const fraseElement = document.getElementById("frase");
+    const audio = document.getElementById("musica");
+    const playBtn = document.getElementById("playBtn");
+    const stopBtn = document.getElementById("stopBtn");
+
+    // Configuração do ritmo
+    const bpm = 86; // Batidas por minuto da música
+    const batidasPorFrase = 4; // Troca de frase a cada 4 batidas
+    const intervalo = (60000 / bpm) * batidasPorFrase; // ms
+
+    let started = false;
+    let intervalId = null;
+
+    function mostrarFrase() {
+      // animação: oculta, troca e mostra
+      fraseElement.classList.remove("show");
+      setTimeout(() => {
+        fraseElement.textContent = frases[index];
+        fraseElement.classList.add("show");
+        index = (index + 1) % frases.length;
+      }, 300);
+    }
+
+    function startSequencia() {
+      if (started) return;
+      started = true;
+      // mostra a primeira frase imediatamente
+      mostrarFrase();
+      // cria o intervalo e guarda o id para poder limpar depois
+      intervalId = setInterval(mostrarFrase, intervalo);
+      playBtn.style.display = "none";
+      stopBtn.style.display = "";
+    }
+
+    function stopSequencia() {
+      started = false;
+      if (intervalId !== null) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+      playBtn.style.display = "";
+      stopBtn.style.display = "none";
+    }
+
+    // Botões
+    playBtn.addEventListener("click", async () => {
+      try {
+        // tenta tocar o audio (resolve requisitos de interação do navegador)
+        await audio.play();
+        startSequencia();
+      } catch (err) {
+        console.error("Erro ao tocar áudio:", err);
+        alert("Não foi possível tocar o áudio automaticamente. Verifique o arquivo 'musica.mp3' ou permita reprodução no navegador.");
+      }
+    });
+
+    stopBtn.addEventListener("click", () => {
+      audio.pause();
+      stopSequencia();
+    });
+
+    // Se o usuário tocar diretamente no player (caso mostre controles em outra versão),
+    // sincronizamos também.
+    audio.addEventListener("play", () => {
+      startSequencia();
+    });
+
+    audio.addEventListener("pause", () => {
+      stopSequencia();
+    });
+
+    // Mensagem inicial vazia (opcional)
+    fraseElement.textContent = "";
+  </script>
+</body>
+</html>
